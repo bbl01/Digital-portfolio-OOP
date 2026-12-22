@@ -23,7 +23,7 @@
 
 [Файлы с данными](https://github.com/bbl01/Digital-portfolio-OOP/tree/main/data)
 
-[Промт](https://github.com/bbl01/Digital-portfolio-OOP/blob/main/promt_data.txt)
+[Промт](https://github.com/bbl01/Digital-portfolio-OOP/tree/main/data/promt.md)
 
 ---
 
