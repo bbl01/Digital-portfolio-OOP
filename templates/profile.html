@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if not user.filled %}
+<div class="alert alert-info">Заполните все поля профиля. После этого можно выбрать
+  направления и добавить достижения.</div>
+{% endif %}
+<div class="row g-4">
+  <form class="col-md-4" method="post" action="/profile">
+    <h2>Профиль</h2>
+    <input class="form-control mb-2" name="full_name" value="{{ user.full_name }}" required minlength="8">
+    <input class="form-control mb-2" name="phone" value="{{ user.phone or '' }}" placeholder="Телефон +79991234567"
+           required pattern="\+[0-9]{11,15}">
+    <label>Дата рождения</label>
+    <input class="form-control mb-2" type="date" name="birth_date" value="{{ user.birth_date or '' }}" required>
+    <select class="form-select mb-2" name="school_id" required>
+      <option value="">Выберите школу</option>
+      {% for s in schools %}
+      <option value="{{ s.school_id }}" {% if s.school_id == user.school_id %}selected{% endif %}>{{ s.name }}, {{ s.city }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary">Сохранить профиль</button>
+  </form>
+
+  <form class="col-md-4" method="post" action="/directions">
+    <h2>Направления</h2>
+    {% for number in range(1, 6) %}
+    <select class="form-select mb-2" name="direction">
+      <option value="">Приоритет {{ number }}</option>
+      {% for d in directions %}
+      <option value="{{ d.direction_id }}" {% if chosen.get(number) == d.direction_id %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+    {% endfor %}
+    <button class="btn btn-primary">Сохранить направления</button>
+  </form>
+
+  <form class="col-md-4" method="post" action="/achievements">
+    <h2>Новое достижение</h2>
+    <select class="form-select mb-2" name="kind_id">
+      {% for k in kinds %}<option value="{{ k.kind_id }}">{{ k.name }}</option>{% endfor %}
+    </select>
+    <select class="form-select mb-2" name="event_id">
+      <option value="">Без мероприятия</option>
+      {% for e in events %}<option value="{{ e.event_id }}">{{ e.name }}</option>{% endfor %}
+    </select>
+    <label>Дата (если нет мероприятия)</label>
+    <input class="form-control mb-2" type="date" name="achieved_date" max="{{ today }}">
+    <input class="form-control mb-2" type="number" name="place" min="1" placeholder="Место">
+    <label>Направления (можно несколько)</label>
+    <select class="form-select mb-2" name="direction_ids" multiple>
+      {% for d in directions %}<option value="{{ d.direction_id }}">{{ d.name }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-success">Отправить на проверку</button>
+  </form>
+</div>
+{% endblock %}

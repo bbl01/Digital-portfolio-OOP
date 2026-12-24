@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+<h1>Проверка достижений</h1>
+<p><a href="?status=pending">На проверке</a> | <a href="?status=confirmed">Подтверждённые</a> |
+  <a href="?status=rejected">Отклонённые</a> | <a href="#users">Пользователи</a> | <a href="#add">Добавить школу или мероприятие</a></p>
+{% for item in items %}
+<form class="card card-body mb-2" method="post" action="/admin/{{ item.achievement_id }}">
+  <div><a href="/person/{{ item.person_id }}">{{ item.person.full_name }}</a>:
+    {{ item.kind_name }}, {{ item.event_name or 'без мероприятия' }},
+    {{ item.achieved_date.strftime('%d.%m.%Y') }}{% if item.place %}, место: {{ item.place }}{% endif %}</div>
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    <input class="form-control w-auto" type="number" name="points" min="0" max="1000"
+           value="{{ item.kind.base_points if item.status == 'pending' else item.points_awarded }}">
+    <input class="form-control w-auto" name="note" placeholder="Комментарий">
+    <button class="btn btn-success" name="status" value="confirmed">Подтвердить</button>
+    <button class="btn btn-danger" name="status" value="rejected">Отклонить</button>
+  </div>
+</form>
+{% else %}
+<p>Список пуст.</p>
+{% endfor %}
+
+<div class="row g-4 my-1" id="add">
+  <form class="col-md-6" method="post" action="/admin/schools">
+    <h2>Новая школа</h2>
+    <input class="form-control mb-2" name="name" placeholder="Название" required minlength="3" maxlength="100">
+    <input class="form-control mb-2" name="city" placeholder="Город" required minlength="2" maxlength="50">
+    <select class="form-select mb-2" name="school_type">
+      {% for value, title in school_types.items() %}<option value="{{ value }}">{{ title }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary">Добавить школу</button>
+  </form>
+  <form class="col-md-6" method="post" action="/admin/events">
+    <h2>Новое мероприятие</h2>
+    <input class="form-control mb-2" name="name" placeholder="Название" required minlength="5" maxlength="150">
+    <select class="form-select mb-2" name="event_type_id">
+      {% for t in event_types %}<option value="{{ t.event_type_id }}">{{ t.name }}</option>{% endfor %}
+    </select>
+    <select class="form-select mb-2" name="event_level">
+      {% for level in levels %}<option>{{ level }}</option>{% endfor %}
+    </select>
+    <label>Дата проведения</label>
+    <input class="form-control mb-2" type="date" name="event_date" required>
+    <button class="btn btn-primary">Добавить мероприятие</button>
+  </form>
+</div>
+
+<h2 id="users">Пользователи</h2>
+<p>Чтобы войти за человека: выдайте пароль, нажмите «Выйти» и войдите с его почтой.</p>
+<ul class="list-group mb-3">
+  {% for p in persons %}
+  <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+    <div><a href="/person/{{ p.person_id }}">{{ p.full_name }}</a>, {{ p.email }}
+      {% if p.password %}<span class="badge text-bg-success">пароль есть</span>{% endif %}</div>
+    <form class="d-flex gap-2" method="post" action="/admin/password/{{ p.person_id }}">
+      <input class="form-control form-control-sm" name="password" placeholder="Новый пароль от 6 символов"
+             required minlength="6" maxlength="50">
+      <button class="btn btn-sm btn-outline-primary">Выдать</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set statuses = {'pending': 'На проверке', 'confirmed': 'Подтверждено', 'rejected': 'Отклонено'} %}
+<h1>{{ person.full_name }}</h1>
+<p>{% if person.school %}{{ person.school.name }}, {{ person.school.city }}{% else %}Школа не указана{% endif %}
+  | Баллы: {{ person.points }}</p>
+<img src="{{ qr }}" width="200" height="200" alt="QR-код недоступен">
+
+<h2>Направления</h2>
+<ul>
+  {% for item in person.interests %}<li>{{ item.priority }}. {{ item.direction.name }}</li>{% endfor %}
+</ul>
+
+<h2>Достижения</h2>
+{% for year, items in achievements|groupby('year')|reverse %}
+  <h3>{{ year }}</h3>
+  {% for item in items %}
+  <div class="card card-body mb-2">
+    <b>{{ item.kind_name }}</b>
+    <div>{{ item.event_name or '' }} {{ item.achieved_date.strftime('%d.%m.%Y') }}
+      {% if item.place %}| место: {{ item.place }}{% endif %} | баллы: {{ item.points_awarded }}</div>
+    <div>Статус: {{ statuses[item.status] }}</div>
+    {% if owner %}
+      {% if item.logs and item.logs[-1].actor_role == 'university' and item.logs[-1].note %}<div>Комментарий: {{ item.logs[-1].note }}</div>{% endif %}
+      <form method="post" action="/achievements/{{ item.achievement_id }}/delete">
+        <button class="btn btn-sm btn-danger">Удалить</button>
+      </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <p>Достижений пока нет.</p>
+{% endfor %}
+{% endblock %}

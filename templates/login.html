@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <form class="col-md-6" method="post" action="/login">
+    <h2>Вход</h2>
+    <input class="form-control mb-2" type="email" name="email" placeholder="Почта" required>
+    <input class="form-control mb-2" type="password" name="password" placeholder="Пароль" required>
+    <button class="btn btn-primary">Войти</button>
+  </form>
+  <form class="col-md-6" method="post" action="/register">
+    <h2>Регистрация</h2>
+    <input class="form-control mb-2" name="full_name" placeholder="ФИО (не меньше 8 символов)"
+           required minlength="8">
+    <input class="form-control mb-2" type="email" name="email" placeholder="Почта" required>
+    <input class="form-control mb-2" type="password" name="password" placeholder="Пароль от 6 символов" required>
+    <select class="form-select mb-2" name="school_id">
+      <option value="">Школа не указана</option>
+      {% for s in schools %}<option value="{{ s.school_id }}">{{ s.name }}, {{ s.city }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-success">Зарегистрироваться</button>
+  </form>
+</div>
+{% endblock %}

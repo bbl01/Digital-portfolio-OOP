@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Школьники и студенты</h1>
+<form class="input-group mb-3">
+  <input class="form-control" name="search" value="{{ search }}" placeholder="Поиск по имени">
+  <button class="btn btn-primary">Найти</button>
+</form>
+<div class="row g-3">
+  {% for person in persons %}
+  <div class="col-md-4">
+    <div class="card card-body h-100">
+      <a href="/person/{{ person.person_id }}">{{ person.full_name }}</a>
+      <div>{{ person.school_name or 'Школа не указана' }}</div>
+      <div>Баллы: {{ person.points }}</div>
+    </div>
+  </div>
+  {% else %}
+  <p>Никого не найдено.</p>
+  {% endfor %}
+</div>
+{% endblock %}

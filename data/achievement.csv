@@ -1,4 +1,4 @@
-c
+achievement_id,person_id,kind_id,event_id,achieved_date,place,points_awarded,status,created_at
 1,110,14,,2025-05-10,,0,pending,2025-05-13 14:20:08
 2,112,2,17,2025-08-26,1,0,pending,2025-09-03 15:15:40
 3,108,7,,2026-09-16,3,0,rejected,2026-09-25 14:05:25
